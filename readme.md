@@ -1,6 +1,7 @@
 
+# Animation de Sprite Sheet
 
-# SpriteBox  - Documentation Technique
+# SpriteBox  
 
 ## 1. Présentation Générale
 
@@ -162,3 +163,4 @@ Le projet suit une approche "C-Style" stricte :
 *Développé dans le cadre du projet SpriteBox - 2026.*
 
 ---
+
