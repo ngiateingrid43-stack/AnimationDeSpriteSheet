@@ -10,7 +10,7 @@ bool IsBackground(SDL_Surface* s, int x, int y, Uint8 br, Uint8 bg, Uint8 bb, in
     // Accès pixel sécurisé
     SDL_GetRGBA(p[y * (s->pitch / 4) + x], SDL_GetPixelFormatDetails(s->format), NULL, &r, &g, &b, &a);
 
-    if (a < 10) return true; // Transparent = fond
+    if (a < 1) return true; // Transparent = fond
 
     if (abs((int)r - br) < tolerance && 
         abs((int)g - bg) < tolerance && 
@@ -19,6 +19,7 @@ bool IsBackground(SDL_Surface* s, int x, int y, Uint8 br, Uint8 bg, Uint8 bb, in
     }
     return false;
 }
+SDL_ne
 
 SDL_Rect DetectBox(SDL_Surface* s, int sx, int sy, Uint8 br, Uint8 bg, Uint8 bb, int tolerance) {
     // 1. Vérif immédiate
@@ -27,7 +28,7 @@ SDL_Rect DetectBox(SDL_Surface* s, int sx, int sy, Uint8 br, Uint8 bg, Uint8 bb,
 
     int minX = sx, maxX = sx, minY = sy, maxY = sy;
 
-    // 2. ALLOCATION DYNAMIQUE MANUELLE (Remplacement du vector)
+    // 2. ALLOCATION DYNAMIQUE MANUELLE
     // La taille max possible de la pile est le nombre total de pixels.
     // On alloue cela sur le tas (heap) pour éviter le Stack Overflow.
     long maxPixels = s->w * s->h;
