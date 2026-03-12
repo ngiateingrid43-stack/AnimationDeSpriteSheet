@@ -6,6 +6,7 @@ struct AppState {
     SDL_Renderer* renderer;
     
     SDL_Surface* sheetSurface;
+    SDL_Surface* surface[500];
     SDL_Texture* sheetTexture;
     
     SDL_Point Pos;
@@ -17,6 +18,9 @@ struct AppState {
 
     char image[64];    
     char imageBg[64];
+    char nb_Buffer[3];
+    char buffer[12];
+
 
     // Tableaux statiques (C-Style)
     Sprite spriteBank[MAX_SPRITES];
