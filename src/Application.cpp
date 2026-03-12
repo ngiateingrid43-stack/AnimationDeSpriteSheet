@@ -12,6 +12,8 @@ void InitAppState(AppState* app) {
     
     strncpy(app->image, "assets/Kingpin.png", 64);
     strncpy(app->imageBg, "assets/fond.png", 64);
+    strncpy(app->nb_Buffer, "1", 3);  
+    strncpy(app->buffer, "Image.png", 12);
     
     app->spriteCount = 0;
     app->libraryCount = 0;
@@ -49,7 +51,7 @@ void InitAppState(AppState* app) {
 }
 
 void Clean(AppState* app) {
-    for (int i = 0; i < app->spriteCount; i++) {
+    for (int i = 1; i <= app->spriteCount; i++) {
         if (app->spriteBank[i].texture) SDL_DestroyTexture(app->spriteBank[i].texture);
     }
     
@@ -60,6 +62,9 @@ void Clean(AppState* app) {
     if (app->Bg.TexBg) SDL_DestroyTexture(app->Bg.TexBg);
     if (app->sheetTexture) SDL_DestroyTexture(app->sheetTexture);
     if (app->sheetSurface) SDL_DestroySurface(app->sheetSurface);
+    if(app->spriteCount = 0) SDL_DestroySurface(app->surface[app->spriteCount]);
+    for (int i = 0; i <= app->spriteCount - 1; i++) 
+    SDL_DestroySurface(app->surface[app->spriteCount]);
     
     SDL_Quit();
 }
