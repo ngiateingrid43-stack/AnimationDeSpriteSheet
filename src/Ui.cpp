@@ -56,77 +56,6 @@ void FrameInspector(AppState* app, bool* win) {
     ImGui::End();
 }
 
-void EditAnimation (AppState* app, char* saveBuffer) {
-
-    ApplyUnityStyle();
-    ImGui::SetNextWindowPos(ImVec2(app->win[2].x, app->win[2].y), ImGuiCond_Always);
-    ImGui::SetNextWindowSize(ImVec2(app->win[2].w, app->win[2].h), ImGuiCond_Always);
-
-    ImGui::Begin("CREATION OF ANIMATION", NULL, ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize);
-    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(20, 15));
-    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 1.0f);     
-    
-    if (ImGui::Button("UPLOAD")) {
-        OpenURL("https://www.bing.com/images/search?q=sprite+sheet+png");
-    }
-
-    ImGui::Spacing();
-    ImGui::PushTextWrapPos(ImGui::GetFontSize() * 305.0f);
-    ImGui::InputText(" ", app->image, 64);
-    ImGui::PopTextWrapPos();
-    ImGui::SameLine();
-    if (ImGui::Button("LOAD")) {
-        if (app->sheetSurface) SDL_DestroySurface(app->sheetSurface);
-        if (app->sheetTexture) SDL_DestroyTexture(app->sheetTexture);
-        
-        app->sheetSurface = IMG_Load(app->image);
-        if(!app->sheetSurface) {
-            app->sheetSurface = SDL_CreateSurface(200, 200, SDL_PIXELFORMAT_RGBA8888);
-        }
-        app->sheetTexture = SDL_CreateTextureFromSurface(app->renderer, app->sheetSurface); 
-        app->spriteCount = 0; 
-        app->isBackgroundSet = false;
-    }
-
-    ImGui::Spacing();
-    ImGui::InputText("'", app->imageBg, 64);
-    ImGui::SameLine();
-    if (ImGui::Button("LOAD BG")) {
-        if (app->Bg.TexBg) SDL_DestroyTexture(app->Bg.TexBg);
-        app->Bg.TexBg = IMG_LoadTexture(app->renderer, app->imageBg);
-    }
-    
-    ImGui::Spacing();
-    ImGui::SliderInt("TOLERANCE", &app->tolerance, 0, 150); 
-
-    ImGui::Spacing();
-    ImGui::InputText("Nom Save", saveBuffer, 64);
-    
-    if (ImGui::Button("SAUVEGARDER")) {
-        SaveToTxt(app, saveBuffer);
-        RefreshLibrary(app);
-    }
-    
-    if (ImGui::Button("RESET ALL")) {
-        app->isPlaying = false;
-        app->currentFrame = 0;
-        for(int i=0; i<app->spriteCount; i++) 
-        SDL_DestroyTexture(app->spriteBank[i].texture);
-        app->spriteCount = 0;
-    }
-
-    if (ImGui::Button("RESET FOND")) app->isBackgroundSet = false;
-
-    ImGui::Spacing();
-    if (ImGui::Button("ASTUCE")) {
-        OpenURL("https://youtu.be/tjT1MSPKjZE?si=7HTbEroSoX2xXhSc");
-    }
-
-
-    ImGui::PopStyleVar(2); 
-    ImGui::End();
-}
-
 void SettingAnimation (AppState* app) {
     ApplyUnityStyle();
     ImGui::SetNextWindowPos(ImVec2(app->win[3].x, app->win[3].y), ImGuiCond_Always);
@@ -202,10 +131,11 @@ void SpriteSheetDetection (AppState* app, bool* win) {
                 ImVec2 r_min = ImVec2(posImage.x + app->spriteBank[i].rect.x, posImage.y + app->spriteBank[i].rect.y);
                 ImVec2 r_max = ImVec2(r_min.x + app->spriteBank[i].rect.w, r_min.y + app->spriteBank[i].rect.h);
                 drawList->AddRect(r_min, r_max, 0xFF00FF00, 0.0f, 0, 2.0f);
-                char num[8]; sprintf(num, "%d", i);
+                char num[8]; 
+                sprintf(num, "%d", i);
                 drawList->AddText(r_min, 0xFFFFFFFF, num);
             }
-
+ 
             if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                 ImVec2 mousePos = ImGui::GetIO().MousePos;
                 int rx = (int)(mousePos.x - posImage.x);
@@ -220,6 +150,10 @@ void SpriteSheetDetection (AppState* app, bool* win) {
                         app->isBackgroundSet = true;
                     } else {
                         SDL_Rect b = DetectBox(app->sheetSurface, rx, ry, app->bgR, app->bgG, app->bgB, app->tolerance);
+                        SDL_Rect p;
+                        p.w = b.w;
+                        p.h = b.h;
+                            
                         
                         if (b.w > 0 && b.h > 0 && app->spriteCount < MAX_SPRITES) {
                             
@@ -236,15 +170,14 @@ void SpriteSheetDetection (AppState* app, bool* win) {
                                     px[k] = 0x00000000;
                                 }
                             }
-
+                            app->surface[app->spriteCount] = SDL_CreateSurface(b.w, b.h, SDL_PIXELFORMAT_RGBA8888);
+                            SDL_BlitSurface(temp, &p, app->surface[app->spriteCount], NULL); 
                             SDL_Texture* finalTex = SDL_CreateTextureFromSurface(app->renderer, temp);
                             SDL_SetTextureBlendMode(finalTex, SDL_BLENDMODE_BLEND);
-
                             app->spriteBank[app->spriteCount].texture = finalTex;
                             app->spriteBank[app->spriteCount].rect = b;
                             sprintf(app->spriteBank[app->spriteCount].name, "Sprite_%d", app->spriteCount);
-                            
-                            app->spriteCount++;
+                            app->spriteCount++;                         
                             SDL_DestroySurface(temp);
                         }
                     }
@@ -318,3 +251,84 @@ void Menu(AppState* app, bool* showSpriteSheet, bool* showInspector) {
     }
 }
 
+void EditAnimation (AppState* app, char* saveBuffer) {
+
+    ApplyUnityStyle();
+    ImGui::SetNextWindowPos(ImVec2(app->win[2].x, app->win[2].y), ImGuiCond_Always);
+    ImGui::SetNextWindowSize(ImVec2(app->win[2].w, app->win[2].h), ImGuiCond_Always);
+
+    ImGui::Begin("CREATION OF ANIMATION", NULL, ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize);
+    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(20, 15));
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 1.0f);     
+    
+    if (ImGui::Button("UPLOAD")) {
+        OpenURL("https://www.bing.com/images/search?q=sprite+sheet+png");
+    }
+
+    ImGui::Spacing();
+    ImGui::PushTextWrapPos(ImGui::GetFontSize() * 305.0f);
+    ImGui::InputText(" ", app->image, 64);
+    ImGui::PopTextWrapPos();
+    ImGui::SameLine();
+    if (ImGui::Button("LOAD")) {
+        if (app->sheetSurface) SDL_DestroySurface(app->sheetSurface);
+        if (app->sheetTexture) SDL_DestroyTexture(app->sheetTexture);
+        
+        app->sheetSurface = IMG_Load(app->image);
+        if(!app->sheetSurface) {
+            app->sheetSurface = SDL_CreateSurface(200, 200, SDL_PIXELFORMAT_RGBA8888);
+        }
+        app->sheetTexture = SDL_CreateTextureFromSurface(app->renderer, app->sheetSurface); 
+        app->spriteCount = 0; 
+        app->isBackgroundSet = false;
+    }
+
+    ImGui::Spacing();
+    ImGui::InputText("'", app->imageBg, 64);
+    ImGui::SameLine();
+    if (ImGui::Button("LOAD BG")) {
+        if (app->Bg.TexBg) SDL_DestroyTexture(app->Bg.TexBg);
+        app->Bg.TexBg = IMG_LoadTexture(app->renderer, app->imageBg);
+    }
+    
+    ImGui::Spacing();
+    ImGui::SliderInt("TOLERANCE", &app->tolerance, 0, 150); 
+
+    ImGui::Spacing();
+    ImGui::InputText("Nom Save", saveBuffer, 64);
+    
+    if (ImGui::Button("SAUVEGARDER")) {
+        SaveToTxt(app, saveBuffer);
+        RefreshLibrary(app);
+    }
+
+    ImGui::Spacing();
+    int nb_Image ;
+    ImGui::InputText("Number of sprite", app->nb_Buffer, 3);
+    ImGui::InputText("Name of sprite", app->buffer, 12);
+    nb_Image = atoi(app->nb_Buffer);
+    if ((ImGui::Button("SAVE IMAGE"))) {
+
+        SDL_SaveBMP(app->surface[nb_Image], app->buffer);
+        
+    }
+    
+    if (ImGui::Button("RESET ALL")) {
+        app->isPlaying = false;
+        app->currentFrame = 0;
+        for(int i = 0; i < app->spriteCount; i++) 
+        SDL_DestroyTexture(app->spriteBank[i].texture);
+        app->spriteCount = 0;
+    }
+
+    if (ImGui::Button("RESET FOND")) app->isBackgroundSet = false;
+
+    ImGui::Spacing();
+    if (ImGui::Button("ASTUCE")) {
+        OpenURL("https://youtu.be/tjT1MSPKjZE?si=7HTbEroSoX2xXhSc");
+    }
+
+
+    ImGui::PopStyleVar(2); 
+    ImGui::End();
+}
